@@ -12,6 +12,18 @@ the release checklist). Each release's section here is also its GitHub release b
 
 ## [Unreleased]
 
+### Added
+- **Indent guides in the editor.** An editable widget (`WithEditable()`) now draws the same
+  subtle vertical indent guides the read-only viewer does, one per indent level. The editor
+  keeps indentation as literal whitespace (display runes map 1:1 to buffer runes), so the
+  guides come from each line's leading whitespace and sit on the indentation columns, under
+  the first character of the enclosing line, instead of shifting any text. The indent unit
+  (columns per level) is detected from the buffer on every reproject: the most frequent
+  1-8 column step between consecutive non-blank lines, so two-space, four-space and
+  tab-indented buffers all get one guide per level. Blank lines continue the guides of the
+  block they sit in. Capped at 32 guides per row like the viewer; a soft-wrapped line's
+  continuation rows show none. No API change; folding in the editor is not part of this.
+
 ### Security
 - **Pinned toolchain moves go1.26.8 -> go1.26.11.** govulncheck reported 11 reachable
   standard-library advisories against go1.26.8 (`net/http`, `net/textproto`, `crypto/tls`,
