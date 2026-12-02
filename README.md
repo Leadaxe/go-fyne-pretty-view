@@ -65,7 +65,9 @@ Thank you to everyone who already supports the project.
   whole logical lines either way.
 - **Keyboard navigation.** Arrows scroll, `Space`, `PageDown` and `PageUp` page,
   `Home` and `End` jump to the top and bottom. `Shift` plus any of these extends a
-  selection. `Enter` toggles the fold on the caret's line, `Esc` clears the selection,
+  selection, `Shift+Left/Right` one character at a time. `Ctrl+Left/Right`
+  (`Option+Left/Right` on macOS) moves the caret by a word, and extends by a word with
+  `Shift`. `Enter` toggles the fold on the caret's line, `Esc` clears the selection,
   `Ctrl/Cmd+F` focuses search.
 - **Optional line-number gutter**, drawn from the model rather than from per-line
   widgets.
@@ -119,7 +121,7 @@ Requires **Go 1.26 or newer** (the floor set by the `golang.org/x/net` and
 and, on Linux, the OpenGL, X11 and Wayland headers (`libgl1-mesa-dev xorg-dev
 libwayland-dev libxkbcommon-dev` on Debian and Ubuntu). Wayland became a default
 backend in Fyne 2.8, so an untagged Linux build compiles both backends unless you pass
-`-tags x11`. The repo's own CI and release builds use Go 1.26.8 through the `toolchain`
+`-tags x11`. The repo's own CI and release builds use Go 1.26.11 through the `toolchain`
 directive in [go.mod](go.mod); consumers can build with their own Go 1.26 or newer
 (`GOTOOLCHAIN=local`). Upgrading from v1 is a one-line import path change, described in
 [MIGRATION.md](MIGRATION.md).

@@ -13,6 +13,16 @@ the release checklist). Each release's section here is also its GitHub release b
 ## [Unreleased]
 
 ### Added
+- **Indent guides in the editor.** An editable widget (`WithEditable()`) now draws the same
+  subtle vertical indent guides the read-only viewer does, one per indent level. The editor
+  keeps indentation as literal whitespace (display runes map 1:1 to buffer runes), so the
+  guides come from each line's leading whitespace and sit on the indentation columns, under
+  the first character of the enclosing line, instead of shifting any text. The indent unit
+  (columns per level) is detected from the buffer on every reproject: the most frequent
+  1-8 column step between consecutive non-blank lines, so two-space, four-space and
+  tab-indented buffers all get one guide per level. Blank lines continue the guides of the
+  block they sit in. Capped at 32 guides per row like the viewer; a soft-wrapped line's
+  continuation rows show none. No API change; folding in the editor is not part of this.
 - **`WithColorizer`: color your own line-oriented formats.** A host passes a `Colorizer`,
   `func(dst []ColorSpan, src []byte) []ColorSpan`, that appends byte-range
   `ColorSpan{Start, End, Role}`s for the text. The widget uses it whenever the effective
@@ -28,6 +38,27 @@ the release checklist). Each release's section here is also its GitHub release b
   `RoleNull`, `RolePunct`, `RoleTag`, `RoleAttr`, `RoleComment` and `RoleMuted`, each tied to
   its `Theme` field. Additive: the exported-surface golden gains `WithColorizer`, `Colorizer`,
   `ColorSpan`, `ColorRole` and the role constants. See `ExampleWithColorizer`.
+
+### Fixed
+- **`Shift+Left`/`Shift+Right` did not extend the selection, and there was no word-wise
+  caret movement** (#129). `Shift+Left/Right` now grow or shrink the selection one rune at a
+  time from the caret, in the viewer and the editor alike, crossing a line end into the
+  adjacent visible line (past a collapsed node's hidden lines and past every sub-row of a
+  soft-wrapped line). `Ctrl+Left/Right` (Linux, Windows) and `Option+Left/Right` (macOS),
+  the same mapping `widget.Entry` uses, move the caret to the previous/next word boundary
+  with the classes a double-click selects; with `Shift` they extend the selection to it. At
+  a line end a word step goes to the next line's start, and back symmetrically. In the
+  editor a plain `Left`/`Right` with a selection now collapses it onto its left/right end,
+  as `widget.Entry` does, instead of stepping one rune from the focus, and a word step ends
+  the current undo typing run like every other caret move. No exported API changed.
+
+### Security
+- **Pinned toolchain moves go1.26.8 -> go1.26.11.** govulncheck reported 11 reachable
+  standard-library advisories against go1.26.8 (`net/http`, `net/textproto`, `crypto/tls`,
+  `crypto/x509`: GO-2026-6603, -6605, -6607, -6608, -6610, -6611, -6612, -6613, -6617,
+  -6809, -6859), fixed across go1.26.9 to go1.26.11, so the CI vulncheck gate failed. The
+  module's `go 1.26.0` floor is unchanged; this only affects the repo's own CI and release
+  builds (consumers build with their own toolchain).
 
 ## [v2.7.0] - 2026-09-12 - first release without the alpha suffix: readable toolbar icons, Go 1.26, nightly fuzz fix
 
