@@ -69,23 +69,13 @@ func colorURILine(dst []ColorSpan, src []byte, start, end int) []ColorSpan {
 	return dst
 }
 
-// liveRowAt returns the live row widget showing sub-row sub of display line li, or nil.
-func liveRowAt(pv *PrettyView, li, sub int32) *rowWidget {
-	for _, rw := range pv.r.live {
-		if rw.line == li && rw.sub == sub {
-			return rw
-		}
-	}
-	return nil
-}
-
 // paintedColors returns the color of every rune line li paints, across all its visual
 // rows in order (so it is the same sequence wrapped or not).
 func paintedColors(t *testing.T, pv *PrettyView, li int32) []color.Color {
 	t.Helper()
 	var out []color.Color
 	for sub := int32(0); sub < pv.doc.RowsOfLine(li); sub++ {
-		rw := liveRowAt(pv, li, sub)
+		rw := liveRow(pv, li, sub) // shared helper, edit_guides_test.go
 		if rw == nil {
 			t.Fatalf("line %d sub-row %d is not live", li, sub)
 		}

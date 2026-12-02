@@ -33,8 +33,10 @@ type ColorSpan = model.ColorSpan
 //
 // Spans need not be sorted and may overlap or run out of range: the widget sorts them by
 // Start, resolves overlaps first-wins, clamps them to src, maps an unknown role to RolePlain,
-// and only changes color at the start of a rune. A colorizer that panics leaves the text
-// uncolored instead of crashing the widget.
+// and only changes color at the start of a rune. The returned slice belongs to the widget
+// until the next call: it may be sorted in place, so return dst (or a fresh slice), never a
+// slice the host keeps or shares. A colorizer that panics leaves the text uncolored instead
+// of crashing the widget.
 //
 // src is the whole document (or edit buffer) and is only valid during the call: do not
 // retain or modify it. In an editable widget the colorizer runs on every keystroke, on the
